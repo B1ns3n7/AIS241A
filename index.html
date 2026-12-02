@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Student Personal Information Page">
+<title>Student Profile</title>
+
+<!-- =========================================================
+     FONTS (optional). The page falls back to system fonts
+     when offline, so it still works without internet.
+     ========================================================= -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   1. THEME VARIABLES — edit colors here
+   Minimal style: plain background, blue for text/actions,
+   gold only for thin accents (lines, dots, focus rings).
+   ========================================================= */
+:root {
+  --primary: #35408E;        /* NU blue */
+  --primary-dark: #252d66;
+  --accent: #FFD41C;         /* NU gold */
+  --accent-ink: #1d2350;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: transparent;
+  --text: #1c2033;
+  --muted: #5f6478;
+  --border: #e4e6ee;
+  --danger: #c0392b;
+
+  --radius: 10px;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: "Poppins", var(--font-body);
+  --nav-h: 64px;
+}
+
+[data-theme="dark"] {
+  --primary: #9aa4ee;
+  --primary-dark: #7f8ae0;
+  --accent: #FFD41C;
+  --accent-ink: #1d2350;
+
+  --bg: #0f1220;
+  --surface: #0f1220;
+  --surface-2: transparent;
+  --text: #e8eaf4;
+  --muted: #a3a9c2;
+  --border: #272c42;
+  --danger: #ff7b6b;
+}
+
+/* =========================================================
+   2. BASE / RESET
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  transition: background .25s, color .25s;
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 .5rem; font-weight: 600; }
+h2 { font-size: clamp(1.25rem, 2.3vw, 1.5rem); color: var(--primary); }
+h3 { font-size: 1rem; }
+p { margin: 0 0 .75rem; }
+a { color: var(--primary); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+img { max-width: 100%; display: block; }
+button { font: inherit; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px;
+  background: var(--primary); color: #fff;
+  padding: .5rem 1rem; border-radius: 6px; z-index: 1000; font-weight: 600;
+}
+.skip-link:focus { left: 8px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.container { width: min(960px, 100% - 2.5rem); margin-inline: auto; }
+
+/* =========================================================
+   3. NAVIGATION BAR
+   ========================================================= */
+.site-nav {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--nav-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  height: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.brand {
+  font-family: var(--font-head); font-weight: 600; font-size: 1rem;
+  color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: .5rem;
+}
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+.nav-links { list-style: none; margin: 0; padding: 0; display: none; }
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-weight: 500; font-size: .9rem;
+  padding: .4rem .6rem; display: block;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.nav-links a:hover { color: var(--primary); }
+.nav-links a.active { color: var(--primary); border-bottom-color: var(--accent); }
+
+.nav-actions { display: flex; align-items: center; gap: .4rem; }
+.icon-btn {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+  width: 38px; height: 38px; border-radius: 8px;
+  display: grid; place-items: center; font-size: 1rem;
+  transition: border-color .2s;
+}
+.icon-btn:hover { border-color: var(--primary); }
+
+/* Mobile menu (default) */
+.nav-links.open {
+  display: flex; flex-direction: column;
+  position: absolute; top: var(--nav-h); left: 0; right: 0;
+  background: var(--bg); padding: .5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Desktop */
+@media (min-width: 900px) {
+  .nav-links { display: flex; gap: .1rem; position: static; }
+  .nav-links.open { flex-direction: row; position: static; padding: 0; border: 0; }
+  #menuToggle { display: none; }
+}
+
+/* =========================================================
+   4. HERO / HEADER
+   ========================================================= */
+.hero { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--border); }
+.hero-inner {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.5rem;
+}
+.avatar {
+  width: 120px; height: 120px; border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent; color: var(--primary);
+  display: grid; place-items: center;
+  font-family: var(--font-head); font-size: 2.4rem; font-weight: 600;
+  overflow: hidden; flex-shrink: 0;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.hero h1 { font-size: clamp(1.8rem, 4.5vw, 2.4rem); margin-bottom: .3rem; color: var(--text); }
+.hero .program { font-weight: 500; color: var(--primary); margin-bottom: .4rem; }
+.hero .tagline { color: var(--muted); max-width: 52ch; margin: 0 auto; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.1rem; }
+
+@media (min-width: 720px) {
+  .hero-inner { flex-direction: row; text-align: left; }
+  .hero .tagline { margin: 0; }
+  .hero-buttons { justify-content: flex-start; }
+}
+
+/* =========================================================
+   5. BUTTONS
+   ========================================================= */
+.btn {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .55rem 1rem; border-radius: 8px; border: 1px solid transparent;
+  font-weight: 500; font-size: .9rem; text-decoration: none;
+  transition: background .2s, color .2s, border-color .2s;
+}
+/* solid blue */
+.btn-accent, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-accent:hover, .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+[data-theme="dark"] .btn-accent, [data-theme="dark"] .btn-primary { color: #0f1220; }
+/* outlined */
+.btn-ghost, .btn-outline { background: transparent; color: var(--primary); border-color: var(--border); }
+.btn-ghost:hover, .btn-outline:hover { border-color: var(--primary); }
+
+/* =========================================================
+   6. SECTIONS (no boxes — separated by thin lines)
+   ========================================================= */
+main { padding-top: .5rem; }
+section { margin: 0; }
+.card {
+  background: transparent;
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.section-title { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.25rem; }
+.section-title::before {
+  content: ""; width: 18px; height: 2px; background: var(--accent);
+}
+
+.grid-2 { display: grid; column-gap: 3rem; }
+@media (min-width: 820px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+/* ---- Personal details ---- */
+.info-list { display: grid; gap: 0 2.5rem; margin: 0; }
+@media (min-width: 640px) { .info-list { grid-template-columns: 1fr 1fr; } }
+.info-item { padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.info-item dt {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); font-weight: 500;
+}
+.info-item dd { margin: .15rem 0 0; font-weight: 500; word-break: break-word; }
+
+/* ---- Masked (sensitive) fields ---- */
+.masked-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.mask-btn {
+  background: none; color: var(--primary); border: 0; padding: .1rem .2rem;
+  font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.mask-btn:hover { text-decoration-color: var(--accent); }
+.masked-value { letter-spacing: .04em; }
+.privacy-badge { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--muted); margin: 1rem 0 0; }
+.toolbar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.toolbar-row .section-title { margin-bottom: 1.25rem; }
+
+/* ---- Education ---- */
+.edu-list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.edu-list li { display: flex; gap: .85rem; align-items: flex-start; }
+.edu-icon {
+  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+  border: 1px solid var(--border); display: grid; place-items: center; font-size: 1rem;
+}
+.edu-list .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+.edu-list .value { font-weight: 500; }
+
+/* ---- Skills ---- */
+.skills { display: grid; gap: 1.1rem; }
+@media (min-width: 640px) { .skills { grid-template-columns: 1fr 1fr; gap: 1.1rem 3rem; } }
+.skill-head { display: flex; justify-content: space-between; font-weight: 500; font-size: .9rem; margin-bottom: .4rem; }
+.skill-head span:last-child { color: var(--muted); }
+.bar { height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width 1s ease; }
+
+/* ---- Timeline ---- */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 1px solid var(--border); }
+.timeline li { position: relative; padding: 0 0 1.25rem .5rem; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: ""; position: absolute; left: calc(-1.25rem - 4.5px); top: .45rem;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+.timeline .year { display: block; font-size: .78rem; font-weight: 600; color: var(--primary); margin-bottom: .1rem; }
+.timeline p { color: var(--muted); font-size: .9rem; margin: .1rem 0 0; }
+
+/* ---- Organizations ---- */
+.org-list { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
+.org-card { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.org-card:first-child { padding-top: 0; }
+.org-card:last-child { border-bottom: 0; }
+.org-card .role { color: var(--primary); font-weight: 500; font-size: .9rem; }
+.org-card .years { color: var(--muted); font-size: .85rem; }
+
+/* ---- Hobbies ---- */
+.hobby-grid {
+  display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.hobby {
+  text-align: center; padding: 1rem .5rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  transition: border-color .2s;
+}
+.hobby:hover { border-color: var(--accent); }
+.hobby .emoji { font-size: 1.6rem; display: block; margin-bottom: .3rem; }
+.hobby span:last-child { font-weight: 500; font-size: .9rem; }
+
+/* ---- Tags ---- */
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .9rem 0 0; }
+.tag {
+  border: 1px solid var(--border); color: var(--primary);
+  padding: .2rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500;
+}
+
+/* ---- Contact ---- */
+.contact-grid { display: grid; gap: 1.25rem; }
+@media (min-width: 720px) { .contact-grid { grid-template-columns: repeat(3, 1fr); } }
+.contact-item { display: flex; gap: .8rem; align-items: center; min-width: 0; }
+.contact-item .value { font-weight: 500; word-break: break-all; }
+.social-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; list-style: none; padding: 0; }
+.social-links a {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .45rem .9rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: .88rem;
+  border: 1px solid var(--border); color: var(--primary); transition: border-color .2s;
+}
+.social-links a:hover { border-color: var(--accent); }
+
+/* =========================================================
+   7. FOOTER
+   ========================================================= */
+footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--muted); font-size: .85rem; }
+footer p { margin: .2rem 0; }
+
+/* =========================================================
+   8. EDIT PROFILE DIALOG
+   ========================================================= */
+dialog {
+  width: min(680px, 100% - 1.5rem); max-height: 90vh;
+  border: 1px solid var(--border); border-radius: 12px; padding: 0;
+  background: var(--bg); color: var(--text);
+}
+dialog::backdrop { background: rgba(15, 18, 32, .45); }
+.dialog-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg); z-index: 1;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.close-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--text);
+  width: 34px; height: 34px; border-radius: 8px;
+}
+.dialog-body { padding: 1.25rem; }
+fieldset { border: 0; border-top: 1px solid var(--border); padding: 1rem 0 0; margin: 0 0 1.25rem; }
+fieldset:first-child { border-top: 0; padding-top: 0; }
+legend { font-weight: 600; font-size: .85rem; padding: 0 .5rem 0 0; color: var(--primary); text-transform: uppercase; letter-spacing: .05em; }
+.form-grid { display: grid; gap: .9rem; }
+@media (min-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } .span-2 { grid-column: span 2; } }
+.field label { display: block; font-weight: 500; font-size: .85rem; margin-bottom: .3rem; }
+.field input, .field textarea {
+  width: 100%; padding: .55rem .7rem; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit;
+}
+.field textarea { min-height: 84px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 212, 28, .35); }
+.field .hint { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+.field .error { font-size: .8rem; color: var(--danger); margin-top: .25rem; min-height: 1em; font-weight: 500; }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+.dialog-foot {
+  display: flex; justify-content: flex-end; gap: .6rem;
+  padding: 1rem 1.25rem; border-top: 1px solid var(--border);
+  position: sticky; bottom: 0; background: var(--bg);
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%) translateY(150%);
+  background: var(--primary); color: #fff; padding: .6rem 1.1rem; border-radius: 8px;
+  font-weight: 500; font-size: .88rem; z-index: 500; transition: transform .3s, opacity .3s; opacity: 0; visibility: hidden;
+  border-left: 3px solid var(--accent);
+}
+[data-theme="dark"] .toast { color: #0f1220; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+
+/* Reveal-on-scroll */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* =========================================================
+   9. PRINT STYLESHEET
+   ========================================================= */
+@media print {
+  @page { margin: 14mm; }
+  :root, [data-theme="dark"] {
+    --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --border: #ccc; --primary: #35408E;
+  }
+  body { font-size: 11pt; }
+  .site-nav, .hero-buttons, .mask-btn, .no-print, dialog, .toast, .skip-link { display: none !important; }
+  .hero { padding: 0 0 1rem; border-bottom: 2px solid #35408E; }
+  .hero-inner { flex-direction: row; text-align: left; }
+  .avatar { width: 80px; height: 80px; font-size: 1.8rem; }
+  .card { padding: 1rem 0; break-inside: avoid; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .timeline li::before, .brand-dot, .section-title::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .social-links a::after { content: " (" attr(href) ")"; font-weight: 400; font-size: 9pt; color: #444; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- =========================================================
+     NAVIGATION
+     ========================================================= -->
+<nav class="site-nav" aria-label="Primary">
+  <div class="container nav-inner">
+    <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span><span id="navName">Student Profile</span></a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#details">Details</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#achievements">Achievements</a></li>
+      <li><a href="#hobbies">Hobbies</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle theme">🌙</button>
+      <button class="icon-btn" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================================
+     1. HERO / HEADER
+     ========================================================= -->
+<header class="hero" id="top">
+  <div class="container hero-inner">
+    <div class="avatar" id="avatar" role="img" aria-label="Profile photo"></div>
+    <div>
+      <h1 id="heroName"></h1>
+      <p class="program" id="heroProgram"></p>
+      <p class="tagline" id="heroTagline"></p>
+      <div class="hero-buttons">
+        <button class="btn btn-accent" id="editBtn" type="button">✏️ Edit Profile</button>
+        <button class="btn btn-ghost" id="printBtn" type="button">🖨️ Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+  <!-- =======================================================
+       2. PERSONAL DETAILS
+       ======================================================= -->
+  <section id="details" class="card reveal" aria-labelledby="details-title">
+    <div class="toolbar-row">
+      <h2 class="section-title" id="details-title">Personal Details</h2>
+      <button class="btn btn-outline no-print" id="toggleAllMask" type="button" aria-pressed="false">👁️ Show all private fields</button>
+    </div>
+    <dl class="info-list" id="infoList"></dl>
+    <p class="privacy-badge">🔒 Private fields are masked by default. This data stays on this page and is never sent anywhere (RA 10173).</p>
+  </section>
+
+  <div class="grid-2">
+    <!-- =====================================================
+         3. ABOUT ME
+         ===================================================== -->
+    <section id="about" class="card reveal" aria-labelledby="about-title">
+      <h2 class="section-title" id="about-title">About Me</h2>
+      <p id="bio"></p>
+      <h3 class="visually-hidden">Highlights</h3>
+      <ul class="tags" id="aboutTags" aria-label="Quick facts"></ul>
+    </section>
+
+    <!-- =====================================================
+         4. EDUCATION
+         ===================================================== -->
+    <section id="education" class="card reveal" aria-labelledby="edu-title">
+      <h2 class="section-title" id="edu-title">Education</h2>
+      <ul class="edu-list" id="eduList"></ul>
+    </section>
+  </div>
+
+  <!-- =======================================================
+       5. SKILLS
+       ======================================================= -->
+  <section id="skills" class="card reveal" aria-labelledby="skills-title">
+    <h2 class="section-title" id="skills-title">Skills</h2>
+    <div class="skills" id="skillList"></div>
+  </section>
+
+  <!-- =======================================================
+       6. ACHIEVEMENTS & ORGANIZATIONS
+       ======================================================= -->
+  <div class="grid-2" id="achievements">
+    <section class="card reveal" aria-labelledby="ach-title">
+      <h2 class="section-title" id="ach-title">Achievements &amp; Awards</h2>
+      <ol class="timeline" id="achList"></ol>
+    </section>
+    <section class="card reveal" aria-labelledby="org-title">
+      <h2 class="section-title" id="org-title">Organizations</h2>
+      <ul class="org-list" id="orgList"></ul>
+    </section>
+  </div>
+
+  <!-- =======================================================
+       7. HOBBIES & INTERESTS
+       ======================================================= -->
+  <section id="hobbies" class="card reveal" aria-labelledby="hob-title">
+    <h2 class="section-title" id="hob-title">Hobbies &amp; Interests</h2>
+    <ul class="hobby-grid" id="hobbyList"></ul>
+  </section>
+
+  <!-- =======================================================
+       8. CONTACT & SOCIAL LINKS
+       ======================================================= -->
+  <section id="contact" class="card reveal" aria-labelledby="contact-title">
+    <h2 class="section-title" id="contact-title">Contact &amp; Social Links</h2>
+    <div class="contact-grid" id="contactGrid"></div>
+    <ul class="social-links" id="socialLinks" aria-label="Social media profiles"></ul>
+  </section>
+</main>
+
+<!-- =========================================================
+     9. FOOTER
+     ========================================================= -->
+<footer>
+  <p>© <span id="year"></span> <span id="footerName"></span> · <span id="footerSchool"></span></p>
+  <p>Personal information on this page is protected under the Data Privacy Act of 2012 (RA 10173).</p>
+</footer>
+
+<!-- =========================================================
+     EDIT PROFILE DIALOG
+     ========================================================= -->
+<dialog id="editDialog" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <div class="dialog-head">
+      <h2 id="editTitle">Edit Profile</h2>
+      <button type="button" class="close-btn" id="closeDialog" aria-label="Close edit form">✕</button>
+    </div>
+
+    <div class="dialog-body">
+      <fieldset>
+        <legend>Basic Information</legend>
+        <div class="form-grid">
+          <div class="field"><label for="f-fullName">Full Name *</label><input id="f-fullName" name="fullName" required autocomplete="name"><div class="error" aria-live="polite"></div></div>
+          <div class="field"><label for="f-studentId">Student ID *</label><input id="f-studentId" name="studentId" required><div class="error" aria-live="polite"></div></div>
+          <div class="field"><label for="f-program">Program / Course</label><input id="f-program" name="program"></div>
+          <div class="field"><label for="f-yearSection">Year Level &amp; Section</label><input id="f-yearSection" name="yearSection"></div>
+          <div class="field"><label for="f-school">School</label><input id="f-school" name="school"></div>
+          <div class="field"><label for="f-expectedGrad">Expected Graduation</label><input id="f-expectedGrad" name="expectedGrad"></div>
+          <div class="field"><label for="f-birthdate">Birthdate</label><input id="f-birthdate" name="birthdate" type="date"></div>
+          <div class="field"><label for="f-photo">Photo URL or file name</label><input id="f-photo" name="photo"><div class="hint">Leave blank to use an initials avatar.</div></div>
+          <div class="field span-2"><label for="f-tagline">Tagline</label><input id="f-tagline" name="tagline" maxlength="120"></div>
+          <div class="field span-2"><label for="f-bio">About Me</label><textarea id="f-bio" name="bio" maxlength="600"></textarea></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact (private)</legend>
+        <div class="form-grid">
+          <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" required autocomplete="email"><div class="error" aria-live="polite"></div></div>
+          <div class="field"><label for="f-phone">Contact Number *</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="0917 123 4567"><div class="hint">PH mobile: 09XX XXX XXXX or +63 9XX XXX XXXX</div><div class="error" aria-live="polite"></div></div>
+          <div class="field span-2"><label for="f-address">Address</label><input id="f-address" name="address" autocomplete="street-address"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Emergency Contact (private)</legend>
+        <div class="form-grid">
+          <div class="field"><label for="f-emName">Name</label><input id="f-emName" name="emName"></div>
+          <div class="field"><label for="f-emRelation">Relationship</label><input id="f-emRelation" name="emRelation"></div>
+          <div class="field"><label for="f-emPhone">Contact Number</label><input id="f-emPhone" name="emPhone" type="tel"><div class="error" aria-live="polite"></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Skills &amp; Interests</legend>
+        <div class="form-grid">
+          <div class="field span-2"><label for="f-skills">Skills</label><input id="f-skills" name="skills"><div class="hint">Format: Skill:Level, e.g. Python:85, HTML/CSS:90 (level 0–100)</div><div class="error" aria-live="polite"></div></div>
+          <div class="field span-2"><label for="f-hobbies">Hobbies</label><input id="f-hobbies" name="hobbies"><div class="hint">Comma-separated, e.g. Basketball, Photography</div></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-outline" id="cancelEdit">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   A. STUDENT DATA — replace these values with real data
+   (placeholder data; all names, numbers and links are fictional)
+   ========================================================= */
+const student = {
+  fullName: "Juan Miguel R. Dela Cruz",
+  studentId: "2023-123456",
+  program: "BS Computer Science",
+  yearSection: "3rd Year · CS-3A",
+  school: "National University Laguna",
+  expectedGrad: "June 2027",
+  birthdate: "2005-03-14",
+  email: "juan.delacruz@example.edu.ph",
+  phone: "0917 123 4567",
+  address: "Blk 5 Lot 12, Sampaguita St., Brgy. Real, Calamba City, Laguna",
+  photo: "",                       // e.g. "photo.jpg"; blank = initials avatar
+  tagline: "Aspiring machine learning engineer who likes turning messy data into useful tools.",
+  bio: "I'm a third-year Computer Science student interested in machine learning and web development. I enjoy building small projects that solve everyday problems on campus, and I'm currently learning how to deploy deep learning models to the web. Outside class, I help organize coding workshops for first-year students.",
+  skills: [
+    { name: "Python", level: 85 },
+    { name: "HTML / CSS", level: 90 },
+    { name: "JavaScript", level: 75 },
+    { name: "Java", level: 70 },
+    { name: "SQL / MySQL", level: 72 },
+    { name: "Machine Learning (scikit-learn)", level: 60 }
+  ],
+  hobbies: ["Basketball", "Photography", "Gaming", "Reading", "Music", "Coding"],
+  achievements: [
+    { year: "2026", title: "Dean's Lister", detail: "1st and 2nd Semester, A.Y. 2025–2026" },
+    { year: "2025", title: "Finalist, Regional Hackathon", detail: "Built a flood-alert web app with a team of four" },
+    { year: "2024", title: "Best Capstone Prototype (Freshman Expo)", detail: "Campus lost-and-found tracker" }
+  ],
+  organizations: [
+    { name: "Computer Science Society", role: "Vice President for Internal Affairs", years: "2025 – Present" },
+    { name: "Google Developer Student Club", role: "Core Team Member", years: "2024 – Present" },
+    { name: "NU Laguna Photography Club", role: "Member", years: "2023 – Present" }
+  ],
+  emergency: { name: "Maria R. Dela Cruz", relation: "Mother", phone: "0918 765 4321" },
+  social: [
+    { label: "GitHub", url: "https://github.com/your-username", icon: "💻" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/your-profile", icon: "🔗" },
+    { label: "Portfolio", url: "https://example.com", icon: "🌐" }
+  ]
+};
+
+/* Icons for known hobbies (anything else gets ⭐) */
+const hobbyIcons = {
+  basketball: "🏀", photography: "📷", gaming: "🎮", reading: "📚", music: "🎵",
+  coding: "💻", volleyball: "🏐", drawing: "🎨", cooking: "🍳", travel: "✈️",
+  running: "🏃", chess: "♟️", writing: "✍️", movies: "🎬", dancing: "💃", hiking: "🥾", swimming: "🏊"
+};
+
+/* =========================================================
+   B. HELPERS
+   ========================================================= */
+const $ = (sel) => document.querySelector(sel);
+
+/* Create an element safely (uses textContent, so user input can't inject HTML) */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  children.flat().forEach(c => node.append(c instanceof Node ? c : document.createTextNode(c)));
+  return node;
+}
+
+function initials(name) {
+  const parts = name.replace(/[^A-Za-zÀ-ÿñÑ\s-]/g, "").trim().split(/\s+/).filter(p => p.length > 1);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+
+function formatDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso + "T00:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
+}
+
+function computeAge(iso) {
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return "";
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;
+  return age;
+}
+
+/* Masks all but the last 4 characters of digits/letters */
+function maskValue(value, type) {
+  if (!value) return "—";
+  if (type === "address") return "•••••• " + value.split(",").slice(-1)[0].trim();
+  const keep = value.slice(-4);
+  return value.slice(0, -4).replace(/[A-Za-z0-9]/g, "•") + keep;
+}
+
+/* Validation rules */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PH_PHONE_RE = /^(\+63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}$/;
+
+/* =========================================================
+   C. RENDERING
+   ========================================================= */
+const revealed = new Set();   // which private fields are currently shown
+
+function renderHero() {
+  const avatar = $("#avatar");
+  avatar.replaceChildren();
+  avatar.setAttribute("aria-label", "Profile photo of " + student.fullName);
+  if (student.photo) {
+    const img = el("img", { src: student.photo, alt: "Profile photo of " + student.fullName });
+    img.onerror = () => { avatar.replaceChildren(initials(student.fullName)); };
+    avatar.append(img);
+  } else {
+    avatar.textContent = initials(student.fullName);
+  }
+  $("#heroName").textContent = student.fullName;
+  $("#heroProgram").textContent = `${student.program} · ${student.school}`;
+  $("#heroTagline").textContent = student.tagline;
+  $("#navName").textContent = student.fullName.split(" ")[0] + "'s Profile";
+  document.title = `${student.fullName} | Student Profile`;
+}
+
+function privateRow(key, label, value, type) {
+  const isShown = revealed.has(key);
+  const valueSpan = el("span", { class: "masked-value", id: `val-${key}` }, isShown ? value : maskValue(value, type));
+  const btn = el("button", {
+    class: "mask-btn", type: "button",
+    "aria-pressed": String(isShown),
+    "aria-controls": `val-${key}`,
+    "aria-label": `${isShown ? "Hide" : "Show"} ${label}`
+  }, isShown ? "Hide" : "Show");
+  btn.addEventListener("click", () => {
+    revealed.has(key) ? revealed.delete(key) : revealed.add(key);
+    renderAllDetails();
+    document.querySelector(`[aria-controls="val-${key}"]`)?.focus();
+  });
+  return el("div", { class: "info-item" },
+    el("dt", { text: label + " 🔒" }),
+    el("dd", {}, el("div", { class: "masked-row" }, valueSpan, btn))
+  );
+}
+
+function publicRow(label, value) {
+  return el("div", { class: "info-item" }, el("dt", { text: label }), el("dd", { text: value || "—" }));
+}
+
+function renderDetails() {
+  const age = computeAge(student.birthdate);
+  const em = student.emergency;
+  $("#infoList").replaceChildren(
+    publicRow("Full Name", student.fullName),
+    publicRow("Student ID", student.studentId),
+    publicRow("Program / Course", student.program),
+    publicRow("Year Level & Section", student.yearSection),
+    publicRow("Birthdate", formatDate(student.birthdate) + (age !== "" ? ` (${age} yrs old)` : "")),
+    publicRow("Email", student.email),
+    privateRow("phone", "Contact Number", student.phone, "phone"),
+    privateRow("address", "Address", student.address, "address"),
+    privateRow("emergency", "Emergency Contact", `${em.name} (${em.relation}) · ${em.phone}`, "phone")
+  );
+  const allShown = ["phone", "address", "emergency", "contactPhone"].every(k => revealed.has(k));
+  const t = $("#toggleAllMask");
+  t.setAttribute("aria-pressed", String(allShown));
+  t.textContent = allShown ? "🙈 Hide all private fields" : "👁️ Show all private fields";
+}
+
+function renderAbout() {
+  $("#bio").textContent = student.bio;
+  $("#aboutTags").replaceChildren(
+    ...[student.program, student.yearSection, `Class of ${student.expectedGrad.split(" ").pop()}`]
+      .map(t => el("li", { class: "tag", text: t }))
+  );
+}
+
+function renderEducation() {
+  const items = [
+    ["🏫", "School", student.school],
+    ["🎓", "Program", student.program],
+    ["📘", "Year Level & Section", student.yearSection],
+    ["📅", "Expected Graduation", student.expectedGrad]
+  ];
+  $("#eduList").replaceChildren(...items.map(([icon, label, value]) =>
+    el("li", {},
+      el("span", { class: "edu-icon", "aria-hidden": "true", text: icon }),
+      el("div", {}, el("div", { class: "label", text: label }), el("div", { class: "value", text: value || "—" }))
+    )
+  ));
+}
+
+function renderSkills() {
+  $("#skillList").replaceChildren(...student.skills.map(s => {
+    const fill = el("div", { class: "bar-fill", "data-level": s.level });
+    return el("div", {},
+      el("div", { class: "skill-head" }, el("span", { text: s.name }), el("span", { text: s.level + "%" })),
+      el("div", {
+        class: "bar", role: "progressbar",
+        "aria-label": s.name + " proficiency",
+        "aria-valuenow": s.level, "aria-valuemin": "0", "aria-valuemax": "100"
+      }, fill)
+    );
+  }));
+  // animate bars on next frame
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".bar-fill").forEach(b => b.style.width = b.dataset.level + "%");
+  });
+}
+
+function renderAchievements() {
+  $("#achList").replaceChildren(...student.achievements.map(a =>
+    el("li", {},
+      el("span", { class: "year", text: a.year }),
+      el("h3", { text: a.title }),
+      el("p", { text: a.detail })
+    )
+  ));
+  $("#orgList").replaceChildren(...student.organizations.map(o =>
+    el("li", { class: "org-card" },
+      el("h3", { text: o.name }),
+      el("div", { class: "role", text: o.role }),
+      el("div", { class: "years", text: o.years })
+    )
+  ));
+}
+
+function renderHobbies() {
+  $("#hobbyList").replaceChildren(...student.hobbies.map(h =>
+    el("li", { class: "hobby" },
+      el("span", { class: "emoji", "aria-hidden": "true", text: hobbyIcons[h.toLowerCase()] || "⭐" }),
+      el("span", { text: h })
+    )
+  ));
+}
+
+function renderContact() {
+  const phoneShown = revealed.has("contactPhone");
+  const phoneBtn = el("button", {
+    class: "mask-btn", type: "button", "aria-pressed": String(phoneShown),
+    "aria-label": (phoneShown ? "Hide" : "Show") + " contact number"
+  }, phoneShown ? "Hide" : "Show");
+  phoneBtn.addEventListener("click", () => {
+    revealed.has("contactPhone") ? revealed.delete("contactPhone") : revealed.add("contactPhone");
+    renderAllDetails();
+  });
+
+  $("#contactGrid").replaceChildren(
+    el("div", { class: "contact-item" },
+      el("span", { class: "edu-icon", "aria-hidden": "true", text: "✉️" }),
+      el("div", { style: "min-width:0" }, el("div", { class: "label", style: "font-size:.78rem;color:var(--muted)", text: "Email" }),
+        el("a", { class: "value", href: "mailto:" + student.email, text: student.email }))
+    ),
+    el("div", { class: "contact-item" },
+      el("span", { class: "edu-icon", "aria-hidden": "true", text: "📱" }),
+      el("div", { style: "flex:1;min-width:0" }, el("div", { style: "font-size:.78rem;color:var(--muted)", text: "Contact Number 🔒" }),
+        el("div", { class: "masked-row" }, el("span", { class: "value", text: phoneShown ? student.phone : maskValue(student.phone) }), phoneBtn))
+    ),
+    el("div", { class: "contact-item" },
+      el("span", { class: "edu-icon", "aria-hidden": "true", text: "🏫" }),
+      el("div", { style: "min-width:0" }, el("div", { style: "font-size:.78rem;color:var(--muted)", text: "School" }),
+        el("div", { class: "value", text: student.school }))
+    )
+  );
+
+  $("#socialLinks").replaceChildren(...student.social.map(s =>
+    el("li", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${s.label} (opens in new tab)` },
+      el("span", { "aria-hidden": "true", text: s.icon }), s.label))
+  ));
+}
+
+function renderFooter() {
+  $("#year").textContent = new Date().getFullYear();
+  $("#footerName").textContent = student.fullName;
+  $("#footerSchool").textContent = student.school;
+}
+
+function renderAllDetails() { renderDetails(); renderContact(); }
+
+function renderAll() {
+  renderHero(); renderDetails(); renderAbout(); renderEducation();
+  renderSkills(); renderAchievements(); renderHobbies(); renderContact(); renderFooter();
+}
+
+/* =========================================================
+   D. NAVIGATION: hamburger menu + active link on scroll
+   ========================================================= */
+const menuToggle = $("#menuToggle");
+const navLinks = $("#navLinks");
+
+function closeMenu() {
+  navLinks.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Open menu");
+  menuToggle.textContent = "☰";
+}
+menuToggle.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  menuToggle.textContent = open ? "✕" : "☰";
+  if (open) navLinks.querySelector("a").focus();
+});
+navLinks.addEventListener("click", e => { if (e.target.tagName === "A") closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && navLinks.classList.contains("open")) { closeMenu(); menuToggle.focus(); } });
+
+const sectionIds = ["details", "about", "education", "skills", "achievements", "hobbies", "contact"];
+const linkMap = Object.fromEntries(sectionIds.map(id => [id, navLinks.querySelector(`a[href="#${id}"]`)]));
+const navObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      Object.values(linkMap).forEach(a => { a.classList.remove("active"); a.removeAttribute("aria-current"); });
+      const a = linkMap[entry.target.id];
+      if (a) { a.classList.add("active"); a.setAttribute("aria-current", "true"); }
+    }
+  });
+}, { rootMargin: "-40% 0px -55% 0px" });
+sectionIds.forEach(id => { const s = document.getElementById(id); if (s) navObserver.observe(s); });
+
+/* Reveal sections as they scroll into view */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); revealObserver.unobserve(e.target); } });
+}, { threshold: .08 });
+document.querySelectorAll(".reveal").forEach(s => revealObserver.observe(s));
+
+/* =========================================================
+   E. LIGHT / DARK MODE (kept in memory only, per privacy note)
+   ========================================================= */
+const themeBtn = $("#themeToggle");
+function setTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  const dark = mode === "dark";
+  themeBtn.textContent = dark ? "☀️" : "🌙";
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.addEventListener("click", () => {
+  setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+
+/* =========================================================
+   F. SHOW / HIDE ALL PRIVATE FIELDS
+   ========================================================= */
+$("#toggleAllMask").addEventListener("click", () => {
+  const keys = ["phone", "address", "emergency", "contactPhone"];
+  const allShown = keys.every(k => revealed.has(k));
+  keys.forEach(k => allShown ? revealed.delete(k) : revealed.add(k));
+  renderAllDetails();
+});
+
+/* =========================================================
+   G. PRINT / SAVE AS PDF
+   ========================================================= */
+$("#printBtn").addEventListener("click", () => window.print());
+
+/* =========================================================
+   H. EDIT PROFILE FORM (with validation)
+   ========================================================= */
+const dialog = $("#editDialog");
+const form = $("#editForm");
+
+function fillForm() {
+  const f = form.elements;
+  ["fullName", "studentId", "program", "yearSection", "school", "expectedGrad",
+   "birthdate", "photo", "tagline", "bio", "email", "phone", "address"].forEach(k => f[k].value = student[k] || "");
+  f.emName.value = student.emergency.name;
+  f.emRelation.value = student.emergency.relation;
+  f.emPhone.value = student.emergency.phone;
+  f.skills.value = student.skills.map(s => `${s.name}:${s.level}`).join(", ");
+  f.hobbies.value = student.hobbies.join(", ");
+  form.querySelectorAll(".error").forEach(e => e.textContent = "");
+  form.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
+}
+
+function setError(input, message) {
+  const box = input.closest(".field").querySelector(".error");
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+    if (box) { box.textContent = message; box.id = box.id || input.id + "-err"; input.setAttribute("aria-describedby", box.id); }
+  } else {
+    input.removeAttribute("aria-invalid");
+    if (box) box.textContent = "";
+  }
+  return !message;
+}
+
+function parseSkills(text) {
+  const out = [];
+  for (const part of text.split(",").map(s => s.trim()).filter(Boolean)) {
+    const idx = part.lastIndexOf(":");
+    if (idx < 1) return null;
+    const name = part.slice(0, idx).trim();
+    const level = Number(part.slice(idx + 1).trim());
+    if (!name || !Number.isFinite(level) || level < 0 || level > 100) return null;
+    out.push({ name, level: Math.round(level) });
+  }
+  return out;
+}
+
+function validate() {
+  const f = form.elements;
+  let ok = true;
+  ok = setError(f.fullName, f.fullName.value.trim() ? "" : "Full name is required.") && ok;
+  ok = setError(f.studentId, f.studentId.value.trim() ? "" : "Student ID is required.") && ok;
+  ok = setError(f.email, EMAIL_RE.test(f.email.value.trim()) ? "" : "Enter a valid email address (e.g. name@school.edu.ph).") && ok;
+  ok = setError(f.phone, PH_PHONE_RE.test(f.phone.value.trim()) ? "" : "Enter a valid PH mobile number (09XX XXX XXXX or +63 9XX XXX XXXX).") && ok;
+  const em = f.emPhone.value.trim();
+  ok = setError(f.emPhone, !em || PH_PHONE_RE.test(em) ? "" : "Enter a valid PH mobile number.") && ok;
+  ok = setError(f.skills, parseSkills(f.skills.value) ? "" : "Use the format Skill:Level with levels from 0 to 100.") && ok;
+  return ok;
+}
+
+// Live validation as the user leaves a field
+["email", "phone", "emPhone", "skills", "fullName", "studentId"].forEach(name => {
+  form.elements[name].addEventListener("blur", () => { if (form.elements[name].value) validate(); });
+});
+
+$("#editBtn").addEventListener("click", () => { fillForm(); dialog.showModal(); form.elements.fullName.focus(); });
+$("#closeDialog").addEventListener("click", () => dialog.close());
+$("#cancelEdit").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });   // click backdrop
+dialog.addEventListener("close", () => $("#editBtn").focus());
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!validate()) {
+    form.querySelector('[aria-invalid="true"]')?.focus();
+    return;
+  }
+  const f = form.elements;
+  ["fullName", "studentId", "program", "yearSection", "school", "expectedGrad",
+   "birthdate", "photo", "tagline", "bio", "email", "phone", "address"].forEach(k => student[k] = f[k].value.trim());
+  student.emergency = { name: f.emName.value.trim(), relation: f.emRelation.value.trim(), phone: f.emPhone.value.trim() };
+  student.skills = parseSkills(f.skills.value);
+  student.hobbies = f.hobbies.value.split(",").map(s => s.trim()).filter(Boolean);
+  renderAll();
+  dialog.close();
+  showToast("Profile updated (saved on this page only)");
+});
+
+/* =========================================================
+   I. TOAST NOTIFICATION
+   ========================================================= */
+let toastTimer;
+function showToast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+/* =========================================================
+   J. INIT
+   ========================================================= */
+renderAll();
+</script>
+</body>
+</html>
